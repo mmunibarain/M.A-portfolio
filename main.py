@@ -2,6 +2,7 @@ import os
 import requests
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 app = FastAPI(title="MA DIGITECH AI Portfolio API")
@@ -19,6 +20,12 @@ GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 
 class ChatRequest(BaseModel):
     message: str
+
+def find_html(filename: str) -> str:
+    for path in (f"public/{filename}", filename):
+        if os.path.exists(path):
+            return path
+    raise HTTPException(status_code=404, detail=f"{filename} not found")
 
 def get_live_portfolio_context() -> str:
     headers = {"apikey": SUPABASE_KEY, "Authorization": f"Bearer {SUPABASE_KEY}"}
@@ -44,6 +51,15 @@ def get_live_portfolio_context() -> str:
         pass
     return "\n".join(lines)
 
+@app.get("/")
+@app.get("/index.html")
+def serve_home():
+    return FileResponse(find_html("index.html"))
+
+@app.get("/admin")
+@app.get("/admin.html")
+def serve_admin():
+    return FileResponse(find_html("admin.html"))
 
 @app.get("/health")
 def health():
@@ -55,7 +71,7 @@ def chat(req: ChatRequest):
     if not user_msg:
         raise HTTPException(status_code=400, detail="Empty message")
     if not GROQ_API_KEY:
-        raise HTTPException(status_code=500, detail="GROQ_API_KEY is not set in server Environment Variables.")
+        raise HTTPException(status_code=500, detail="GROQ_API_KEY is not set in Vercel Environment Variables.")
 
     context = get_live_portfolio_context()
     system_prompt = (
