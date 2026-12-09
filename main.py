@@ -31,14 +31,13 @@ def find_html(filename: str) -> str:
 
 def get_live_portfolio_context() -> str:
     headers = {"apikey": SUPABASE_KEY, "Authorization": f"Bearer {SUPABASE_KEY}"}
-    lines = [
-        "Brand: MA DIGITECH — IT Services",
-        "Founder & Lead Specialist: Muhammad Munib Ur Rehman (Karachi, Pakistan)",
-        "Education: B.S. in Computational Mathematics, University of Karachi",
-        "Experience: Founder & Lead IT Consultant at MA DIGITECH; AI Prompt Engineering Instructor.",
+   lines = [
+        "Identity: MA DIGITECH (also written M.A. DigiTech) is the personal brand and solo IT services practice of Muhammad Munib (full legal name: Muhammad Munib Ur Rehman), based in Karachi, Pakistan.",
+        "Important Rule: MA DIGITECH, M.A. DigiTech, Muhammad Munib, and Muhammad Munib Ur Rehman are the EXACT SAME PERSON and entity—not a separate company or team. All projects and services are delivered directly by Muhammad Munib.",
+        "Education: B.S. in Computational Mathematics, University of Karachi.",
+        "Roles: Independent IT Services Specialist (MA DIGITECH) and AI Prompt Engineering Instructor.",
         "Core Services: Web Development, AI Solutions & Prompt Engineering, Graphic Design & Branding, Video Editing, Content Writing, Social Media Marketing.",
-    ]
-    try:
+    ] try:
         r = requests.get(
             f"{SUPABASE_URL}/rest/v1/portfolio_items?status=eq.Published&select=type,title,category,summary,tags",
             headers=headers,
@@ -108,7 +107,8 @@ def chat(req: ChatRequest):
     }
     context = get_live_portfolio_context()
     system_prompt = (
-        "You are the official AI Portfolio Assistant for Muhammad Munib at MA DIGITECH — IT Services. "
+        "You are the official AI Portfolio Assistant for Muhammad Munib Ur Rehman (also known as Muhammad Munib, operating under his personal brand MA DIGITECH — IT Services). "
+        "Always treat MA DIGITECH, M.A. DigiTech, Muhammad Munib, and Muhammad Munib Ur Rehman as the exact same individual—NEVER refer to 'the MA DIGITECH team' or speak as if Muhammad Munib and MA DIGITECH are separate. "
         "Answer visitor questions clearly, concisely, and professionally using ONLY the verified portfolio details below. "
         "If a visitor asks for something not listed in the portfolio data (such as exact custom project pricing not mentioned), "
         "politely say you do not have that detail and invite them to send an inquiry via the Contact form or WhatsApp on this page.\n\n"
