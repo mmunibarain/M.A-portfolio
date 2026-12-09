@@ -16,7 +16,9 @@ app.add_middleware(
 
 SUPABASE_URL = os.getenv("SUPABASE_URL", "https://fgxiegzyzelavqmbiamj.supabase.co")
 SUPABASE_KEY = os.getenv("SUPABASE_KEY", "sb_publishable_lXnYjIzdxjCdfb3pBtfqog_UOuoD7Tt")
-GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip().strip('"').strip("'")
+
+_CACHED_GROQ_MODEL = None
 
 class ChatRequest(BaseModel):
     message: str
@@ -51,6 +53,31 @@ def get_live_portfolio_context() -> str:
         pass
     return "\n".join(lines)
 
+def get_candidate_models(headers: dict) -> list:
+    if _CACHED_GROQ_MODEL:
+        return [_CACHED_GROQ_MODEL]
+
+    r = requests.get("https://api.groq.com/openai/v1/models", headers=headers, timeout=10)
+    if not r.ok:
+        raise HTTPException(status_code=502, detail=f"Groq models error: {r.text[:200]}")
+
+    all_ids = [m.get("id", "") for m in r.json().get("data", []) if m.get("id")]
+    skip = ("whisper", "tts", "orpheus", "guard", "safeguard", "playai", "embed")
+    chat_ids = [m for m in all_ids if not any(w in m.lower() for w in skip)]
+
+    preferred = [
+        "meta-llama/llama-4-maverick-17b-128e-instruct",
+        "meta-llama/llama-4-scout-17b-16e-instruct",
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b",
+        "qwen/qwen3-32b",
+        "llama-3.1-8b-instant",
+    ]
+    ordered = [m for m in preferred if m in chat_ids] + [m for m in chat_ids if m not in preferred]
+    if not ordered:
+        raise HTTPException(status_code=502, detail="No active chat models enabled in your Groq Console.")
+    return ordered[:4]
+
 @app.get("/")
 @app.get("/index.html")
 def serve_home():
@@ -68,12 +95,17 @@ def health():
 @app.post("/chat")
 @app.post("/main.py")
 def chat(req: ChatRequest):
+    global _CACHED_GROQ_MODEL
     user_msg = req.message.strip()
     if not user_msg:
         raise HTTPException(status_code=400, detail="Empty message")
     if not GROQ_API_KEY:
         raise HTTPException(status_code=500, detail="GROQ_API_KEY is not set in Vercel Environment Variables.")
 
+    headers = {
+        "Authorization": f"Bearer {GROQ_API_KEY}",
+        "Content-Type": "application/json",
+    }
     context = get_live_portfolio_context()
     system_prompt = (
         "You are the official AI Portfolio Assistant for Muhammad Munib at MA DIGITECH — IT Services. "
@@ -83,23 +115,26 @@ def chat(req: ChatRequest):
         f"VERIFIED PORTFOLIO DATA:\n{context}"
     )
 
-    resp = requests.post(
-        "https://api.groq.com/openai/v1/chat/completions",
-        headers={
-            "Authorization": f"Bearer {GROQ_API_KEY}",
-            "Content-Type": "application/json",
-        },
-        json={
-            "model": "llama-3.3-70b-versatile",
-            "messages": [
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_msg[:600]},
-            ],
-            "temperature": 0.3,
-            "max_tokens": 320,
-        },
-        timeout=20,
-    )
-    if not resp.ok:
-        raise HTTPException(status_code=502, detail=f"Groq API error: {resp.text[:200]}")
-    return {"reply": resp.json()["choices"][0]["message"]["content"]}
+    last_error = "No Groq model responded"
+    for model_id in get_candidate_models(headers):
+        resp = requests.post(
+            "https://api.groq.com/openai/v1/chat/completions",
+            headers=headers,
+            json={
+                "model": model_id,
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_msg[:600]},
+                ],
+                "temperature": 0.3,
+                "max_tokens": 320,
+            },
+            timeout=20,
+        )
+        if resp.ok:
+            _CACHED_GROQ_MODEL = model_id
+            return {"reply": resp.json()["choices"][0]["message"]["content"]}
+        _CACHED_GROQ_MODEL = None
+        last_error = resp.text[:200]
+
+    raise HTTPException(status_code=502, detail=f"Groq API error: {last_error}")
