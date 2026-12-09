@@ -89,7 +89,7 @@ def chat(req: ChatRequest):
             "Content-Type": "application/json",
         },
         json={
-            "model": "openai/gpt-oss-20b",
+            "model": "llama-3.3-70b-versatile",
             "messages": [
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_msg[:600]},
