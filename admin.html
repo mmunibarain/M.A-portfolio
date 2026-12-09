@@ -1,0 +1,954 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MA DIGITECH — Private Admin Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'electric-cyan': '#1DA1D2',
+        'charcoal-bg': '#1A1B1D',
+        'slate-card': '#222428',
+        'slate-border': '#2E3238',
+        'warm-off-white': '#F2EFE9',
+        'muted-cool-gray': '#A0A6B1',
+        'primary': '#1DA1D2',
+        'on-primary': '#001E2B',
+        'primary-container': '#003548',
+        'on-primary-container': '#C1E8FF',
+        'secondary': '#8BB0C6',
+        'on-secondary': '#093446',
+        'surface': '#1A1B1D',
+        'on-surface': '#F2EFE9',
+        'surface-container-lowest': '#141517',
+        'surface-container-low': '#1E2023',
+        'surface-container': '#222428',
+        'surface-container-high': '#282B30',
+        'on-surface-variant': '#A0A6B1',
+        'outline': '#42474B',
+        'outline-variant': '#2E3238',
+        'error': '#FF897D',
+        'on-error': '#410002',
+        'success': '#4ADE80',
+        'on-success': '#052E16',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-hover': '250ms',
+        'surface-enter': '350ms',
+        'surface-exit': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Text:wght@500;600;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .grid-dynamic-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      align-items: stretch;
+    }
+    .thumb-16-9 {
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      object-fit: cover;
+    }
+    .glass-header {
+      background-color: rgba(26, 27, 29, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .cyan-glow-btn {
+      box-shadow: 0 0 20px rgba(29, 161, 210, 0.32);
+    }
+    .cyan-glow-btn:hover {
+      box-shadow: 0 0 28px rgba(29, 161, 210, 0.5);
+    }
+  </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+
+  <div class="min-h-[1024px] flex flex-col lg:flex-row overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 z-40 bg-surface-container-lowest/80 backdrop-blur-sm hidden lg:hidden" aria-hidden="true"></div>
+
+    <!-- Left Collapsible Sidebar (Drawer on Mobile) -->
+    <aside id="admin-sidebar" aria-label="Admin Navigation" class="fixed inset-y-0 left-0 z-50 w-72 lg:static lg:z-auto lg:w-72 shrink-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-surface-enter ease-surface-enter min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <!-- Sidebar Brand Header -->
+        <div class="px-gutter-lg py-5 border-b border-outline-variant flex items-center justify-between gap-gutter-sm">
+          <a href="./index.html" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+            <div class="w-10 h-10 rounded-md bg-surface-container border border-outline-variant flex items-center justify-center shrink-0">
+              <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M16 2.5L27.5 9.1V22.9L16 29.5L4.5 22.9V9.1L16 2.5Z" stroke="#1DA1D2" stroke-width="1.8"></path>
+                <path d="M10.5 20V12L16 16.5L21.5 12V20" stroke="#F2EFE9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+                <circle cx="16" cy="7.5" r="1.5" fill="#1DA1D2"></circle>
+                <circle cx="10.5" cy="21" r="1.3" fill="#1DA1D2"></circle>
+                <circle cx="21.5" cy="21" r="1.3" fill="#1DA1D2"></circle>
+              </svg>
+            </div>
+            <div class="flex flex-col leading-none">
+              <span class="font-headline text-title-md text-on-surface tracking-wide" data-design-text-token="title-md">MA DIGITECH</span>
+              <span class="font-label text-label-sm text-primary uppercase tracking-wider" data-design-text-token="label-sm">ADMIN CONSOLE</span>
+            </div>
+          </a>
+
+          <button id="sidebar-close-btn" type="button" aria-label="Close sidebar" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="p-gutter-md flex flex-col gap-1.5" aria-label="Dashboard Sections">
+          <button type="button" data-tab="Overview" class="sidebar-tab flex items-center gap-gutter-sm w-full px-3.5 py-2.5 rounded bg-primary-container text-on-primary-container font-label text-label-lg text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Overview</span>
+          </button>
+
+          <button type="button" data-tab="Profile &amp; Hero Stats" class="sidebar-tab flex items-center gap-gutter-sm w-full px-3.5 py-2.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">account_circle</span>
+            <span data-design-text-token="label-lg">Profile &amp; Hero Stats</span>
+          </button>
+
+          <button type="button" data-tab="Services" class="sidebar-tab flex items-center gap-gutter-sm w-full px-3.5 py-2.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">design_services</span>
+            <span data-design-text-token="label-lg">Services</span>
+          </button>
+
+          <button type="button" data-tab="Projects" class="sidebar-tab flex items-center gap-gutter-sm w-full px-3.5 py-2.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">folder_special</span>
+            <span data-design-text-token="label-lg">Projects</span>
+          </button>
+
+          <button type="button" data-tab="Experience &amp; Education" class="sidebar-tab flex items-center gap-gutter-sm w-full px-3.5 py-2.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">timeline</span>
+            <span data-design-text-token="label-lg">Experience &amp; Education</span>
+          </button>
+
+          <button type="button" data-tab="Certificates" class="sidebar-tab flex items-center gap-gutter-sm w-full px-3.5 py-2.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">workspace_premium</span>
+            <span data-design-text-token="label-lg">Certificates</span>
+          </button>
+
+          <button type="button" data-tab="AI Assistant Context" class="sidebar-tab flex items-center gap-gutter-sm w-full px-3.5 py-2.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">smart_toy</span>
+            <span data-design-text-token="label-lg">AI Assistant Context</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Sidebar Bottom: Profile & Logout -->
+      <div class="p-gutter-md border-t border-outline-variant flex flex-col gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm px-2 py-2">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCYd7TN_qI4JFle9hcAwKh-7DjsI6Kk_Ka8K5QPU9KoNZQ9GNa8Of9_NbcGGv05weiDdHU_iLpcl1uF2wxL3VXyIW7LJkImIVnfUaGcl5VeNfTo9hmlb4BCiCH6hSH9jFcbvasvLBV9WvsbOFjNpCgUzmObZNe74ZxabBTKP3wJcOy4eyj_0E58EIqIfYHDOleeAyVyXuHlst1CQGGM2EdwhLgCjtj99vmpbBubJ2O52ZSH5sDZY8l9" alt="Muhammad Munib" class="w-9 h-9 rounded-full object-cover border border-outline-variant shrink-0">
+          <div class="min-w-0 flex-1">
+            <p class="font-label text-label-md text-on-surface truncate" data-design-text-token="label-md">Muhammad Munib</p>
+            <p class="font-body text-label-sm text-on-surface-variant truncate" data-design-text-token="label-sm">Admin &amp; Founder</p>
+          </div>
+        </div>
+        <a href="./index.html" class="flex items-center gap-gutter-sm w-full px-3.5 py-2.5 rounded bg-surface-container border border-outline-variant text-on-surface-variant hover:border-error hover:text-error font-label text-label-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-md">Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Right Content Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Header -->
+      <header class="sticky top-0 z-30 glass-header border-b border-outline-variant px-gutter-md md:px-gutter-xl py-4 flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <button id="sidebar-open-btn" type="button" aria-label="Open sidebar" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container border border-outline-variant text-on-surface hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+
+          <div class="flex flex-wrap items-center gap-gutter-sm min-w-0">
+            <h1 id="section-title" class="font-headline text-headline-md text-on-surface truncate" data-design-text-token="headline-md">Overview</h1>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container border border-outline-variant font-label text-label-sm text-primary">
+              <span class="w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
+              <span data-design-text-token="label-sm">Live Sync</span>
+            </span>
+          </div>
+        </div>
+
+        <button id="open-add-modal-btn" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-3 rounded-full bg-primary text-on-primary font-label text-label-lg cyan-glow-btn transition-transform duration-state-change hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+          <span data-design-text-token="label-lg">Add New Item</span>
+        </button>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="flex-1 p-gutter-md md:p-gutter-xl flex flex-col gap-gutter-xl">
+
+        <!-- Summary Stat Cards -->
+        <section aria-label="Portfolio Summary Metrics" class="grid-dynamic-stats gap-gutter-md">
+          <article class="flex flex-col justify-between p-gutter-lg rounded-lg bg-surface-container border border-outline-variant">
+            <div class="flex items-center justify-between gap-gutter-sm mb-gutter-sm">
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Total Projects</span>
+              <span class="material-symbols-outlined text-title-lg text-primary" aria-hidden="true">folder_special</span>
+            </div>
+            <div class="flex items-baseline justify-between gap-gutter-sm">
+              <span id="stat-total-items" class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">15</span>
+              <span class="font-label text-label-sm text-success" data-design-text-token="label-sm">+3 this month</span>
+            </div>
+          </article>
+
+          <article class="flex flex-col justify-between p-gutter-lg rounded-lg bg-surface-container border border-outline-variant">
+            <div class="flex items-center justify-between gap-gutter-sm mb-gutter-sm">
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Active Services</span>
+              <span class="material-symbols-outlined text-title-lg text-primary" aria-hidden="true">design_services</span>
+            </div>
+            <div class="flex items-baseline justify-between gap-gutter-sm">
+              <span class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">6</span>
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">All published</span>
+            </div>
+          </article>
+
+          <article class="flex flex-col justify-between p-gutter-lg rounded-lg bg-surface-container border border-outline-variant">
+            <div class="flex items-center justify-between gap-gutter-sm mb-gutter-sm">
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Verified Certificates</span>
+              <span class="material-symbols-outlined text-title-lg text-primary" aria-hidden="true">workspace_premium</span>
+            </div>
+            <div class="flex items-baseline justify-between gap-gutter-sm">
+              <span class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">4</span>
+              <span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">AWS &amp; AI</span>
+            </div>
+          </article>
+
+          <article class="flex flex-col justify-between p-gutter-lg rounded-lg bg-surface-container border border-outline-variant">
+            <div class="flex items-center justify-between gap-gutter-sm mb-gutter-sm">
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Client Inquiries</span>
+              <span class="material-symbols-outlined text-title-lg text-primary" aria-hidden="true">mark_email_unread</span>
+            </div>
+            <div class="flex items-baseline justify-between gap-gutter-sm">
+              <span class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">8</span>
+              <span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">24h SLA</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- Content Management Table & Toolbar -->
+        <section aria-label="Content Records" class="rounded-lg bg-surface-container border border-outline-variant overflow-hidden flex flex-col">
+          <!-- Toolbar -->
+          <div class="p-gutter-lg border-b border-outline-variant flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+            <div>
+              <h2 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Portfolio &amp; Service Records</h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Manage live items synced to the public MA DIGITECH portfolio.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined absolute left-3 text-on-surface-variant text-title-md" aria-hidden="true">search</span>
+                <input id="table-search-input" type="search" placeholder="Filter by title or tag..." class="w-full sm:w-64 pl-10 pr-3 py-2 rounded bg-surface-container-lowest border border-outline-variant text-on-surface placeholder-on-surface-variant text-body-md focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+              </div>
+
+              <select id="table-type-filter" aria-label="Filter by record type" class="px-3 py-2 rounded bg-surface-container-lowest border border-outline-variant text-on-surface text-body-md focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+                <option value="all">All Types</option>
+                <option value="Project">Projects</option>
+                <option value="Service">Services</option>
+                <option value="Certificate">Certificates</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Desktop Structured Data Table -->
+          <div class="hidden md:block overflow-x-auto">
+            <table class="w-full table-fixed text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-container-lowest border-b border-outline-variant">
+                  <th class="w-32 px-gutter-md py-3 font-label text-label-md text-on-surface-variant uppercase tracking-wider">Preview</th>
+                  <th class="w-2/5 px-gutter-md py-3 font-label text-label-md text-on-surface-variant uppercase tracking-wider">Title &amp; Summary</th>
+                  <th class="w-36 px-gutter-md py-3 font-label text-label-md text-on-surface-variant uppercase tracking-wider">Category</th>
+                  <th class="w-28 px-gutter-md py-3 font-label text-label-md text-on-surface-variant uppercase tracking-wider">Status</th>
+                  <th class="w-32 px-gutter-md py-3 font-label text-label-md text-on-surface-variant uppercase tracking-wider text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-table-body" class="divide-y divide-outline-variant">
+                <!-- Rows rendered by JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mobile Responsive Card List -->
+          <div id="admin-mobile-list" class="md:hidden p-gutter-md flex flex-col gap-gutter-md">
+            <!-- Cards rendered by JS -->
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Slide-Over Modal Form for Adding / Editing Items -->
+    <div id="item-modal-overlay" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="modal-form-title">
+      <div id="modal-backdrop" class="fixed inset-0 bg-surface-container-lowest/80 backdrop-blur-sm"></div>
+
+      <div class="fixed inset-y-0 right-0 w-full max-w-lg bg-surface-container border-l border-outline-variant shadow-2xl flex flex-col justify-between overflow-y-auto">
+        <div>
+          <div class="px-gutter-lg py-5 border-b border-outline-variant flex items-center justify-between gap-gutter-md sticky top-0 bg-surface-container z-10">
+            <h2 id="modal-form-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Add New Item</h2>
+            <button id="close-modal-btn" type="button" aria-label="Close modal" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-high border border-outline-variant text-on-surface-variant hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+            </button>
+          </div>
+
+          <form id="item-editor-form" class="p-gutter-lg flex flex-col gap-gutter-md">
+            <input type="hidden" id="edit-item-id" value>
+
+            <label class="flex flex-col gap-gutter-xs w-full">
+              <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Record Type</span>
+              <select id="field-type" class="w-full px-gutter-md py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-on-surface text-body-md focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+                <option value="Project">Project</option>
+                <option value="Service">Service</option>
+                <option value="Certificate">Certificate</option>
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs w-full">
+              <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Title</span>
+              <input id="field-title" type="text" required placeholder="e.g., PulseCloud Analytics SaaS" class="w-full px-gutter-md py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-on-surface placeholder-on-surface-variant text-body-md focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+            </label>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <label class="flex flex-col gap-gutter-xs w-full">
+                <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Category / Issuer</span>
+                <input id="field-category" type="text" required placeholder="e.g., Web Dev" class="w-full px-gutter-md py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-on-surface placeholder-on-surface-variant text-body-md focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs w-full">
+                <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Status</span>
+                <select id="field-status" class="w-full px-gutter-md py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-on-surface text-body-md focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+                  <option value="Published">Published</option>
+                  <option value="Draft">Draft</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="flex flex-col gap-gutter-xs w-full">
+              <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Summary / Description</span>
+              <textarea id="field-summary" rows="3" required placeholder="Brief summary displayed on the portfolio card..." class="w-full px-gutter-md py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-on-surface placeholder-on-surface-variant text-body-md focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary"></textarea>
+            </label>
+
+            <!-- Image / PDF Upload Dropzone -->
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Thumbnail Image or Certificate PDF</span>
+              <label for="field-upload" class="flex flex-col items-center justify-center gap-gutter-xs p-gutter-lg rounded-lg bg-surface-container-lowest border border-dashed border-outline-variant hover:border-primary cursor-pointer transition-colors text-center">
+                <span class="material-symbols-outlined text-headline-md text-primary" aria-hidden="true">cloud_upload</span>
+                <span id="upload-label-text" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Drop 16:9 image or PDF here, or click to browse</span>
+                <span class="font-body text-label-sm text-on-surface-variant" data-design-text-token="label-sm">PNG, JPG, WEBP, or PDF up to 10MB</span>
+                <input id="field-upload" type="file" accept="image/*,.pdf" class="sr-only">
+              </label>
+            </div>
+
+            <div class="pt-gutter-md border-t border-outline-variant flex flex-wrap items-center justify-end gap-gutter-sm">
+              <button id="cancel-modal-btn" type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="px-gutter-lg py-3 rounded-full bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-lg hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span data-design-text-token="label-lg">Cancel</span>
+              </button>
+
+              <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="px-gutter-lg py-3 rounded-full bg-primary text-on-primary font-label text-label-lg cyan-glow-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span data-design-text-token="label-lg">Save Item</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script data-stitch-original-script="a0bfda50ab37965c===../../images/project_saas_platform.jpg|||d5e390fcc2bff7c7===../../images/project_ai_agent.jpg|||9ab79924f51bf1af===../../images/project_brand_identity.jpg|||a657715ebde40286===../../images/project_ecommerce_portal.jpg|||543e3686fe336913===../../images/project_prompt_studio.jpg|||b37013c2cbb7dd27===../../images/project_video_reel.jpg|||a0bfda50ab37965c===../../images/project_saas_platform.jpg">
+    (function () {
+      const records = [
+        {
+          id: 'rec-1',
+          type: 'Project',
+          title: 'PulseCloud Analytics SaaS',
+          summary: 'Real-time telemetry and billing dashboard built for multi-tenant B2B teams.',
+          category: 'Web Dev',
+          status: 'Published',
+          thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrA_XqVcsA2OBExNNqkYhmwSb8WC4x5qmeoCX4OTj6ckg9MymDABkiRVc-eUCmbwG5Arlqo74UGxCHabV6kRmFUzNhQ6ivpl_7xpWsEfh-7iEnvabcoJchIEPj1XQJ36IGLH9nJ7FxQUPqAK_uJwrVvu3XHrRk7ov80X88F0CDWSIO8llXh8CQWBE8NFDj8ax_2q5PsRTUeJL8AIuMF_ZB_LUmp_BllLOcGNBNMx2YCW_kUJ04h3lM25iytkUOJc'
+        },
+        {
+          id: 'rec-2',
+          type: 'Project',
+          title: 'NexusRAG Support Agent',
+          summary: 'Multi-agent retrieval system indexing 12,000+ help docs for automated ticket resolution.',
+          category: 'AI Systems',
+          status: 'Published',
+          thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrC5ApJ-MiYj_aF5hTfv1xM5C80Y371jGlXMJyylmpzVi_RMW52hTgIU-B9sLUxa63DWKt9SkCqiZF94j6ZAzKpcrNpyspDl4oDV5o00225d6wmQl1YwyuoHQb5GypBQMItiW3nkl0lpqxXVtrYASfgH4q_pAeI4uZQCHjvGkSTAJobLwcyAeLMqHn-KEJeoDpYNlcJIYiy9FvvaHl6TYvRJECcrT_nMGiFHugujtFpS66MoCHtOQHjqWxE'
+        },
+        {
+          id: 'rec-3',
+          type: 'Project',
+          title: 'Vektor Labs Brand System',
+          summary: 'Geometric brand identity, dark-mode design tokens, and print stationery.',
+          category: 'Design & Media',
+          status: 'Published',
+          thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrClvuKQ_eIITsafAWB5L-GYWd9kzrS1b60gTppeXlj-d3pR7bDxK6r5Rk7C5aXlfqL-Zt7_hF78GUWdYyyq4nLxF6OszBWXPcaVxwRiFTquL2npb9swvPzNWPP3x4h0rPcgdURjBXGg6_KCXMRVbSM4MIdE7TfrDSQa5c0hp1N-IhSM31AUx35J_MRnPkvP_MTYehNAZ6GRMZAjX6cQmQIr-oP01v6vwHT6NViHnCpN5KqoBzEfBFIKbjberVBw-w'
+        },
+        {
+          id: 'rec-4',
+          type: 'Project',
+          title: 'CoreGrid Client Portal',
+          summary: 'Self-service IT retainer and cloud infrastructure booking portal with Stripe invoicing.',
+          category: 'Web Dev',
+          status: 'Published',
+          thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrBYeza00vwVNVtVG1XLQkDjId-ScNnH26M-Ksfe9VVDov5VHLZ8w9-RB1wMCBzPBpbROEVsiOVa7O7Vk-A2ZL2crE6pbOY0BWGRFS72XGHiVT7ylUYYVwgvjhh_T-SiFEEWO4y5gHD8oHXZejlAD-V27C5VkDsLEkdaZsgK97h2NB34ZburBXF0p0aI-vhvH0y20CI24eu4AhVOq8bb5tpfsowMwkTA-k-9Xa-KIDTwunFUhj3rL6-0XaE2UbUQ76EB'
+        },
+        {
+          id: 'rec-5',
+          type: 'Service',
+          title: 'AI Solutions & Prompt Engineering',
+          summary: 'Custom LLM workflows, RAG knowledge assistants, and structured prompt pipelines.',
+          category: 'AI Systems',
+          status: 'Published',
+          thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrCllbu4Rbq4KkcBwFrTPgQ_qvn0YGQ0OBA4DaHK17-o3rFWHKgXPLBEpy5SYXGVd-JMBORvTLIEHSTZm-VERaw8zcCB3IBOwNKNcN9ghYNe5sDlTreXQa-0xTLZluLDgQc_YSWF84g486xHojLE0OubhPfgbQUKkUFXIeOyn6Q5pjKrRvkv_ligJ4_UBJylupzDl20zLjt_ZV_BEpRPEeOJFlBvyGRZCvCpxcKTOrqz-RlWPWhl2uLvHSZKWbv6UA'
+        },
+        {
+          id: 'rec-6',
+          type: 'Certificate',
+          title: 'AWS Solutions Architect',
+          summary: 'Verified cloud infrastructure and distributed systems architecture credential.',
+          category: 'Amazon Web Services',
+          status: 'Published',
+          thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrBjXBFS_UHb27FPvbUqWdJV5AASVQ5-uTIbqaQ6YwaR7Snv96NkiKPlbmkMP0Vf-PAnzh7sPw6d8bAFtcPcVLveaqDwEiJ00PHCra9dIXC60SdsYSmx75W1irJr-N3RWov-YS7gtdvQwP8Vg7PXD2EGRDYDb2iw2I6jGb7sR1XEgS-aqRvpAsL806mmqwAhg0majvJ3jkU7WinzTCUb7VCNztVcG8ezbw_zqU4c4lY0VShvnGf2jeYVs__E'
+        }
+      ];
+
+      const tableBody = document.getElementById('admin-table-body');
+      const mobileList = document.getElementById('admin-mobile-list');
+      const searchInput = document.getElementById('table-search-input');
+      const typeFilter = document.getElementById('table-type-filter');
+      const statTotal = document.getElementById('stat-total-items');
+
+      function renderRecords() {
+        const query = (searchInput ? searchInput.value : '').toLowerCase().trim();
+        const typeVal = typeFilter ? typeFilter.value : 'all';
+
+        const filtered = records.filter(function (r) {
+          const matchesType = typeVal === 'all' || r.type === typeVal;
+          const matchesQuery = !query || r.title.toLowerCase().includes(query) || r.category.toLowerCase().includes(query) || r.summary.toLowerCase().includes(query);
+          return matchesType && matchesQuery;
+        });
+
+        if (statTotal) {
+          statTotal.textContent = String(records.length + 9);
+        }
+
+        if (tableBody) {
+          tableBody.innerHTML = '';
+          filtered.forEach(function (item) {
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-surface-container-high/50 transition-colors';
+
+            const statusCls = item.status === 'Published'
+              ? 'bg-primary-container text-on-primary-container'
+              : 'bg-surface-container-high text-on-surface-variant';
+
+            tr.innerHTML =
+              '<td class="px-gutter-md py-3">' +
+                '<div class="w-24 rounded overflow-hidden border border-outline-variant bg-surface-container-lowest">' +
+                  '<img src="' + item.thumb + '" alt="" class="thumb-16-9">' +
+                '</div>' +
+              '</td>' +
+              '<td class="px-gutter-md py-3 min-w-0">' +
+                '<p class="font-headline text-title-md text-on-surface truncate">' + item.title + '</p>' +
+                '<p class="font-body text-body-md text-on-surface-variant truncate">' + item.summary + '</p>' +
+              '</td>' +
+              '<td class="px-gutter-md py-3">' +
+                '<span class="inline-block px-2.5 py-1 rounded bg-surface-container-lowest border border-outline-variant font-label text-label-sm text-primary truncate max-w-full">' + item.category + '</span>' +
+              '</td>' +
+              '<td class="px-gutter-md py-3">' +
+                '<span class="inline-block px-2.5 py-1 rounded-full font-label text-label-sm ' + statusCls + '">' + item.status + '</span>' +
+              '</td>' +
+              '<td class="px-gutter-md py-3 text-right">' +
+                '<div class="inline-flex items-center justify-end gap-1.5">' +
+                  '<button type="button" data-edit="' + item.id + '" aria-label="Edit ' + item.title + '" class="edit-row-btn inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">' +
+                    '<span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>' +
+                  '</button>' +
+                  '<button type="button" data-delete="' + item.id + '" aria-label="Delete ' + item.title + '" class="delete-row-btn inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:border-error hover:text-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">' +
+                    '<span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>' +
+                  '</button>' +
+                '</div>' +
+              '</td>';
+
+            tableBody.appendChild(tr);
+          });
+        }
+
+        if (mobileList) {
+          mobileList.innerHTML = '';
+          filtered.forEach(function (item) {
+            const card = document.createElement('article');
+            card.className = 'p-gutter-md rounded-lg bg-surface-container-lowest border border-outline-variant flex flex-col gap-gutter-sm';
+            card.innerHTML =
+              '<div class="rounded overflow-hidden border border-outline-variant">' +
+                '<img src="' + item.thumb + '" alt="" class="thumb-16-9">' +
+              '</div>' +
+              '<div class="flex flex-wrap items-center justify-between gap-gutter-xs">' +
+                '<span class="px-2.5 py-0.5 rounded bg-surface-container border border-outline-variant font-label text-label-sm text-primary">' + item.category + '</span>' +
+                '<span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">' + item.status + '</span>' +
+              '</div>' +
+              '<h3 class="font-headline text-title-md text-on-surface break-words">' + item.title + '</h3>' +
+              '<p class="font-body text-body-md text-on-surface-variant break-words">' + item.summary + '</p>' +
+              '<div class="flex items-center justify-end gap-gutter-sm pt-gutter-xs border-t border-outline-variant">' +
+                '<button type="button" data-edit="' + item.id + '" class="edit-row-btn inline-flex items-center gap-1 px-3 py-1.5 rounded bg-surface-container border border-outline-variant text-on-surface font-label text-label-md hover:border-primary hover:text-primary">Edit</button>' +
+                '<button type="button" data-delete="' + item.id + '" class="delete-row-btn inline-flex items-center gap-1 px-3 py-1.5 rounded bg-surface-container border border-outline-variant text-error font-label text-label-md hover:border-error">Delete</button>' +
+              '</div>';
+            mobileList.appendChild(card);
+          });
+        }
+
+        document.querySelectorAll('.edit-row-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            openModalForEdit(btn.getAttribute('data-edit'));
+          });
+        });
+
+        document.querySelectorAll('.delete-row-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const id = btn.getAttribute('data-delete');
+            const idx = records.findIndex(function (r) { return r.id === id; });
+            if (idx !== -1) {
+              records.splice(idx, 1);
+              renderRecords();
+            }
+          });
+        });
+      }
+
+      // Sidebar Mobile Drawer
+      const sidebar = document.getElementById('admin-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const openSidebarBtn = document.getElementById('sidebar-open-btn');
+      const closeSidebarBtn = document.getElementById('sidebar-close-btn');
+
+      function closeSidebar() {
+        if (sidebar) sidebar.classList.add('-translate-x-full');
+        if (backdrop) backdrop.classList.add('hidden');
+      }
+      if (openSidebarBtn && sidebar && backdrop) {
+        openSidebarBtn.addEventListener('click', function () {
+          sidebar.classList.remove('-translate-x-full');
+          backdrop.classList.remove('hidden');
+        });
+      }
+      if (closeSidebarBtn) closeSidebarBtn.addEventListener('click', closeSidebar);
+      if (backdrop) backdrop.addEventListener('click', closeSidebar);
+
+      // Sidebar Tab Switching
+      const sectionTitle = document.getElementById('section-title');
+      document.querySelectorAll('.sidebar-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          const name = tab.getAttribute('data-tab');
+          if (sectionTitle && name) sectionTitle.textContent = name;
+          document.querySelectorAll('.sidebar-tab').forEach(function (t) {
+            t.classList.remove('bg-primary-container', 'text-on-primary-container');
+            t.classList.add('text-on-surface-variant', 'hover:bg-surface-container', 'hover:text-on-surface');
+          });
+          tab.classList.remove('text-on-surface-variant', 'hover:bg-surface-container', 'hover:text-on-surface');
+          tab.classList.add('bg-primary-container', 'text-on-primary-container');
+
+          if (typeFilter) {
+            if (name === 'Projects') typeFilter.value = 'Project';
+            else if (name === 'Services') typeFilter.value = 'Service';
+            else if (name === 'Certificates') typeFilter.value = 'Certificate';
+            else typeFilter.value = 'all';
+            renderRecords();
+          }
+          closeSidebar();
+        });
+      });
+
+      // Slide-over Modal Form
+      const modalOverlay = document.getElementById('item-modal-overlay');
+      const modalTitle = document.getElementById('modal-form-title');
+      const openAddBtn = document.getElementById('open-add-modal-btn');
+      const closeModalBtn = document.getElementById('close-modal-btn');
+      const cancelModalBtn = document.getElementById('cancel-modal-btn');
+      const modalBackdrop = document.getElementById('modal-backdrop');
+      const editorForm = document.getElementById('item-editor-form');
+      const uploadInput = document.getElementById('field-upload');
+      const uploadLabel = document.getElementById('upload-label-text');
+
+      function openModal() {
+        if (modalOverlay) modalOverlay.classList.remove('hidden');
+      }
+      function closeModal() {
+        if (modalOverlay) modalOverlay.classList.add('hidden');
+        if (editorForm) editorForm.reset();
+        const idField = document.getElementById('edit-item-id');
+        if (idField) idField.value = '';
+        if (uploadLabel) uploadLabel.textContent = 'Drop 16:9 image or PDF here, or click to browse';
+      }
+      function openModalForEdit(id) {
+        const found = records.find(function (r) { return r.id === id; });
+        if (!found) return;
+        if (modalTitle) modalTitle.textContent = 'Edit Item';
+        document.getElementById('edit-item-id').value = found.id;
+        document.getElementById('field-type').value = found.type;
+        document.getElementById('field-title').value = found.title;
+        document.getElementById('field-category').value = found.category;
+        document.getElementById('field-status').value = found.status;
+        document.getElementById('field-summary').value = found.summary;
+        openModal();
+      }
+
+      if (openAddBtn) {
+        openAddBtn.addEventListener('click', function () {
+          if (modalTitle) modalTitle.textContent = 'Add New Item';
+          openModal();
+        });
+      }
+      if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
+      if (cancelModalBtn) cancelModalBtn.addEventListener('click', closeModal);
+      if (modalBackdrop) modalBackdrop.addEventListener('click', closeModal);
+
+      if (uploadInput && uploadLabel) {
+        uploadInput.addEventListener('change', function () {
+          if (uploadInput.files && uploadInput.files[0]) {
+            uploadLabel.textContent = 'Selected: ' + uploadInput.files[0].name;
+          }
+        });
+      }
+
+      if (editorForm) {
+        editorForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const editId = document.getElementById('edit-item-id').value;
+          const payload = {
+            id: editId || 'rec-' + Date.now(),
+            type: document.getElementById('field-type').value,
+            title: document.getElementById('field-title').value.trim(),
+            category: document.getElementById('field-category').value.trim(),
+            status: document.getElementById('field-status').value,
+            summary: document.getElementById('field-summary').value.trim(),
+            thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrA_XqVcsA2OBExNNqkYhmwSb8WC4x5qmeoCX4OTj6ckg9MymDABkiRVc-eUCmbwG5Arlqo74UGxCHabV6kRmFUzNhQ6ivpl_7xpWsEfh-7iEnvabcoJchIEPj1XQJ36IGLH9nJ7FxQUPqAK_uJwrVvu3XHrRk7ov80X88F0CDWSIO8llXh8CQWBE8NFDj8ax_2q5PsRTUeJL8AIuMF_ZB_LUmp_BllLOcGNBNMx2YCW_kUJ04h3lM25iytkUOJc'
+          };
+          if (editId) {
+            const idx = records.findIndex(function (r) { return r.id === editId; });
+            if (idx !== -1) {
+              payload.thumb = records[idx].thumb;
+              records[idx] = payload;
+            }
+          } else {
+            records.unshift(payload);
+          }
+          renderRecords();
+          closeModal();
+        });
+      }
+
+      if (searchInput) searchInput.addEventListener('input', renderRecords);
+      if (typeFilter) typeFilter.addEventListener('change', renderRecords);
+
+      renderRecords();
+    })();
+  </script>
+
+
+
+<!-- Admin Login Gate -->
+<div id="admin-login-gate" class="fixed inset-0 z-50 bg-[#141517] flex items-center justify-center p-4">
+  <div class="w-full max-w-md rounded-xl bg-[#222428] border border-[#2E3238] p-8 shadow-2xl">
+    <div class="flex items-center gap-3 mb-6">
+      <div class="w-10 h-10 rounded-md bg-[#1A1B1D] border border-[#2E3238] flex items-center justify-center">
+        <span class="material-symbols-outlined text-[#1DA1D2]">lock</span>
+      </div>
+      <div>
+        <h1 class="font-headline text-xl text-[#F2EFE9] font-bold">MA DIGITECH</h1>
+        <p class="text-xs text-[#1DA1D2] uppercase tracking-wider">Private Admin Sign In</p>
+      </div>
+    </div>
+    <form id="admin-login-form" class="flex flex-col gap-4">
+      <div>
+        <label class="block text-sm text-[#F2EFE9] mb-1">Admin Email</label>
+        <input id="login-email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded bg-[#141517] border border-[#2E3238] text-[#F2EFE9] focus:border-[#1DA1D2] focus:outline-none">
+      </div>
+      <div>
+        <label class="block text-sm text-[#F2EFE9] mb-1">Password</label>
+        <input id="login-password" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded bg-[#141517] border border-[#2E3238] text-[#F2EFE9] focus:border-[#1DA1D2] focus:outline-none">
+      </div>
+      <p id="login-error" class="hidden text-sm text-[#FF897D]"></p>
+      <button type="submit" class="w-full py-2.5 rounded-full bg-[#1DA1D2] text-[#001E2B] font-semibold hover:opacity-90 transition">Sign In to Console</button>
+    </form>
+  </div>
+</div>
+
+<script>
+(async function () {
+  const sb = window.supabase.createClient("https://fgxiegzyzelavqmbiamj.supabase.co", "sb_publishable_lXnYjIzdxjCdfb3pBtfqog_UOuoD7Tt");
+  const loginGate = document.getElementById("admin-login-gate");
+  const loginForm = document.getElementById("admin-login-form");
+  const loginError = document.getElementById("login-error");
+
+  // Inject Live URL & Tags inputs into the modal form
+  const summaryField = document.getElementById("field-summary");
+  if (summaryField && !document.getElementById("field-live-url")) {
+    const extraWrap = document.createElement("div");
+    extraWrap.className = "grid grid-cols-1 sm:grid-cols-2 gap-4";
+    extraWrap.innerHTML = `
+      <label class="flex flex-col gap-1 w-full">
+        <span class="font-label text-label-md text-on-surface">Live / Credential URL</span>
+        <input id="field-live-url" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded bg-surface-container-lowest border border-outline-variant text-on-surface text-body-md">
+      </label>
+      <label class="flex flex-col gap-1 w-full">
+        <span class="font-label text-label-md text-on-surface">Tags (comma-separated)</span>
+        <input id="field-tags" type="text" placeholder="HTML, Python, Figma" class="w-full px-3 py-2 rounded bg-surface-container-lowest border border-outline-variant text-on-surface text-body-md">
+      </label>
+    `;
+    summaryField.closest("label").after(extraWrap);
+  }
+
+  async function checkSession() {
+    const { data } = await sb.auth.getSession();
+    if (data && data.session) {
+      loginGate.classList.add("hidden");
+      await loadLiveRecords();
+    } else {
+      loginGate.classList.remove("hidden");
+    }
+  }
+
+  loginForm.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    loginError.classList.add("hidden");
+    const email = document.getElementById("login-email").value.trim();
+    const password = document.getElementById("login-password").value;
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) {
+      loginError.textContent = error.message;
+      loginError.classList.remove("hidden");
+    } else {
+      await checkSession();
+    }
+  });
+
+  // Logout button
+  document.querySelectorAll("a").forEach(function (a) {
+    if (a.textContent.toLowerCase().includes("logout")) {
+      a.addEventListener("click", async function (e) {
+        e.preventDefault();
+        await sb.auth.signOut();
+        loginGate.classList.remove("hidden");
+      });
+    }
+  });
+
+  let liveRecords = [];
+  const tableBody = document.getElementById("admin-table-body");
+  const mobileList = document.getElementById("admin-mobile-list");
+  const searchInput = document.getElementById("table-search-input");
+  const typeFilter = document.getElementById("table-type-filter");
+  const statTotal = document.getElementById("stat-total-items");
+  const fallbackThumb = "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=80";
+
+  async function loadLiveRecords() {
+    const { data, error } = await sb
+      .from("portfolio_items")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (!error && data) {
+      liveRecords = data;
+      renderLiveTable();
+    }
+  }
+
+  function renderLiveTable() {
+    const q = (searchInput ? searchInput.value : "").toLowerCase().trim();
+    const t = typeFilter ? typeFilter.value : "all";
+    const filtered = liveRecords.filter(r =>
+      (t === "all" || r.type === t) &&
+      (!q || r.title.toLowerCase().includes(q) || r.category.toLowerCase().includes(q))
+    );
+    if (statTotal) statTotal.textContent = String(liveRecords.length);
+
+    if (tableBody) {
+      tableBody.innerHTML = filtered.length ? "" : '<tr><td colspan="5" class="p-6 text-center text-on-surface-variant">No items in database yet. Click <b>+ Add New Item</b> above to add your first Project, Service, or Certificate!</td></tr>';
+      filtered.forEach(item => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-surface-container-high/50 transition-colors";
+        const statusCls = item.status === "Published" ? "bg-primary-container text-on-primary-container" : "bg-surface-container-high text-on-surface-variant";
+        tr.innerHTML = `
+          <td class="px-gutter-md py-3"><div class="w-24 rounded overflow-hidden border border-outline-variant bg-surface-container-lowest"><img src="${item.thumb_url || fallbackThumb}" class="thumb-16-9"></div></td>
+          <td class="px-gutter-md py-3 min-w-0"><p class="font-headline text-title-md text-on-surface truncate">${item.title}</p><p class="font-body text-body-md text-on-surface-variant truncate">${item.summary}</p></td>
+          <td class="px-gutter-md py-3"><span class="inline-block px-2.5 py-1 rounded bg-surface-container-lowest border border-outline-variant font-label text-label-sm text-primary">${item.type} • ${item.category}</span></td>
+          <td class="px-gutter-md py-3"><span class="inline-block px-2.5 py-1 rounded-full font-label text-label-sm ${statusCls}">${item.status}</span></td>
+          <td class="px-gutter-md py-3 text-right">
+            <div class="inline-flex items-center justify-end gap-1.5">
+              <button type="button" data-live-edit="${item.id}" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:border-primary hover:text-primary"><span class="material-symbols-outlined text-title-md">edit</span></button>
+              <button type="button" data-live-del="${item.id}" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:border-error hover:text-error"><span class="material-symbols-outlined text-title-md">delete</span></button>
+            </div>
+          </td>`;
+        tableBody.appendChild(tr);
+      });
+    }
+
+    document.querySelectorAll("[data-live-edit]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const item = liveRecords.find(r => r.id === btn.getAttribute("data-live-edit"));
+        if (!item) return;
+        document.getElementById("modal-form-title").textContent = "Edit Item";
+        document.getElementById("edit-item-id").value = item.id;
+        document.getElementById("field-type").value = item.type;
+        document.getElementById("field-title").value = item.title;
+        document.getElementById("field-category").value = item.category;
+        document.getElementById("field-status").value = item.status;
+        document.getElementById("field-summary").value = item.summary;
+        if (document.getElementById("field-live-url")) document.getElementById("field-live-url").value = item.live_url || "";
+        if (document.getElementById("field-tags")) document.getElementById("field-tags").value = (item.tags || []).join(", ");
+        document.getElementById("item-modal-overlay").classList.remove("hidden");
+      });
+    });
+
+    document.querySelectorAll("[data-live-del]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        if (!confirm("Delete this item permanently?")) return;
+        const id = btn.getAttribute("data-live-del");
+        await sb.from("portfolio_items").delete().eq("id", id);
+        await loadLiveRecords();
+      });
+    });
+  }
+
+  // Override form submit to save directly to Supabase + upload file
+  const oldForm = document.getElementById("item-editor-form");
+  const newForm = oldForm.cloneNode(true);
+  oldForm.parentNode.replaceChild(newForm, oldForm);
+
+  const upInput = document.getElementById("field-upload");
+  const upLabel = document.getElementById("upload-label-text");
+  if (upInput && upLabel) {
+    upInput.addEventListener("change", () => {
+      if (upInput.files && upInput.files[0]) upLabel.textContent = "Selected: " + upInput.files[0].name;
+    });
+  }
+
+  newForm.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    const editId = document.getElementById("edit-item-id").value;
+    let uploadedUrl = null;
+
+    if (upInput && upInput.files && upInput.files[0]) {
+      const file = upInput.files[0];
+      const allowed = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
+      if (!allowed.includes(file.type) || file.size > 5 * 1024 * 1024) {
+        alert("Please upload a JPG, PNG, WebP, or PDF file under 5 MB.");
+        return;
+      }
+      const ext = file.name.split(".").pop();
+      const filePath = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+      const { error: upErr } = await sb.storage.from("portfolio-media").upload(filePath, file);
+      if (upErr) {
+        alert("Upload failed: " + upErr.message);
+        return;
+      }
+      const { data: pubData } = sb.storage.from("portfolio-media").getPublicUrl(filePath);
+      uploadedUrl = pubData.publicUrl;
+    }
+
+    const rawTags = document.getElementById("field-tags")?.value || "";
+    const tagsArr = rawTags.split(",").map(s => s.trim()).filter(Boolean);
+    const rowData = {
+      type: document.getElementById("field-type").value,
+      title: document.getElementById("field-title").value.trim(),
+      category: document.getElementById("field-category").value.trim(),
+      status: document.getElementById("field-status").value,
+      summary: document.getElementById("field-summary").value.trim(),
+      live_url: document.getElementById("field-live-url")?.value.trim() || null,
+      tags: tagsArr
+    };
+    if (uploadedUrl) rowData.thumb_url = uploadedUrl;
+
+    if (editId) {
+      await sb.from("portfolio_items").update(rowData).eq("id", editId);
+    } else {
+      if (!rowData.thumb_url) rowData.thumb_url = fallbackThumb;
+      await sb.from("portfolio_items").insert([rowData]);
+    }
+
+    document.getElementById("item-modal-overlay").classList.add("hidden");
+    newForm.reset();
+    document.getElementById("edit-item-id").value = "";
+    if (upLabel) upLabel.textContent = "Drop 16:9 image or PDF here, or click to browse";
+    await loadLiveRecords();
+  });
+
+  if (searchInput) searchInput.addEventListener("input", renderLiveTable);
+  if (typeFilter) typeFilter.addEventListener("change", renderLiveTable);
+
+  await checkSession();
+})();
+</script>
+</body>
+</html>
