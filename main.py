@@ -44,7 +44,7 @@ def get_live_portfolio_context() -> str:
         pass
     return "\n".join(lines)
 
-@app.get("/")
+
 @app.get("/health")
 def health():
     return {"status": "MA DIGITECH AI API is live"}
