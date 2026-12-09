@@ -209,6 +209,26 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         opacity: 1 !important;
       }
     }
+
+    /* Ultra-Smooth 60fps Scrolling, Section Offsets & GPU Motion */
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 84px;
+    }
+    #main-header {
+      will-change: transform;
+      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    #main-header.header-hidden {
+      transform: translate3d(0, -100%, 0);
+    }
+    #main-header.header-scrolled {
+      background-color: rgba(20, 21, 23, 0.92);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.65);
+    }
+    .tilt-card, .project-card-item, section {
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
   </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -236,7 +256,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
 
     <!-- 1. Sticky Glassmorphic Navbar -->
-    <header id="main-header" class="sticky top-0 z-40 glass-nav border-b border-outline-variant transition-transform duration-300 ease-out">
+   <!-- Spacer so fixed header never covers top content -->
+    <div class="h-[68px] shrink-0" aria-hidden="true"></div>
+
+    <!-- 1. Smart Auto-Hiding Fixed Glassmorphic Navbar -->
+    <header id="main-header" class="fixed top-0 left-0 right-0 z-40 glass-nav border-b border-outline-variant"> 
       <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-3 flex items-center justify-between gap-gutter-md">
         <!-- Left: Hexagonal Circuit Logo + Wordmark -->
         <a href="#home" class="flex items-center gap-gutter-sm group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded shrink-0">
