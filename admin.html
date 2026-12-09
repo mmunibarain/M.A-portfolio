@@ -757,7 +757,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <p class="text-sm text-[#A0A6B1]">Enter your registered admin email. We will send a verification link to your inbox so you can reset your password.</p>
       <div>
         <label class="block text-sm text-[#F2EFE9] mb-1">Admin Email</label>
-        <input id="forgot-email" type="email" required placeholder="mmunibarain@gmail.com" class="w-full px-3.5 py-2.5 rounded bg-[#141517] border border-[#2E3238] text-[#F2EFE9] focus:border-[#1DA1D2] focus:outline-none">
+        <input id="forgot-email" type="email" required placeholder="write admin mail" class="w-full px-3.5 py-2.5 rounded bg-[#141517] border border-[#2E3238] text-[#F2EFE9] focus:border-[#1DA1D2] focus:outline-none">
       </div>
       <p id="forgot-msg" class="hidden text-sm"></p>
       <button type="submit" id="send-recovery-btn" class="w-full py-2.5 rounded-full bg-[#1DA1D2] text-[#001E2B] font-semibold hover:opacity-90 transition">Send Verification Mail</button>
@@ -858,14 +858,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     e.preventDefault();
     const email = document.getElementById("forgot-email").value.trim();
     const btn = document.getElementById("send-recovery-btn");
+    forgotMsg.classList.add("hidden");
+
+    if (email.toLowerCase() !== "muniburrehmanarain@gmail.com") {
+      forgotMsg.classList.remove("hidden");
+      forgotMsg.className = "text-sm text-[#FF897D]";
+      forgotMsg.textContent = "This email is not authorized as an admin account.";
+      return;
+    }
+
     btn.disabled = true;
     btn.textContent = "Sending Verification Mail...";
-    forgotMsg.classList.add("hidden");
 
     const { error } = await sb.auth.resetPasswordForEmail(email, {
       redirectTo: window.location.origin + "/admin.html"
     });
-
     btn.disabled = false;
     btn.textContent = "Send Verification Mail";
     forgotMsg.classList.remove("hidden");
