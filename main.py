@@ -20,8 +20,10 @@ GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip().strip('"').strip("'")
 
 _CACHED_GROQ_MODEL = None
 
+
 class ChatRequest(BaseModel):
     message: str
+
 
 def find_html(filename: str) -> str:
     for path in (f"public/{filename}", filename):
@@ -29,15 +31,17 @@ def find_html(filename: str) -> str:
             return path
     raise HTTPException(status_code=404, detail=f"{filename} not found")
 
+
 def get_live_portfolio_context() -> str:
     headers = {"apikey": SUPABASE_KEY, "Authorization": f"Bearer {SUPABASE_KEY}"}
-   lines = [
+    lines = [
         "Identity: MA DIGITECH (also written M.A. DigiTech) is the personal brand and solo IT services practice of Muhammad Munib (full legal name: Muhammad Munib Ur Rehman), based in Karachi, Pakistan.",
         "Important Rule: MA DIGITECH, M.A. DigiTech, Muhammad Munib, and Muhammad Munib Ur Rehman are the EXACT SAME PERSON and entity—not a separate company or team. All projects and services are delivered directly by Muhammad Munib.",
         "Education: B.S. in Computational Mathematics, University of Karachi.",
         "Roles: Independent IT Services Specialist (MA DIGITECH) and AI Prompt Engineering Instructor.",
         "Core Services: Web Development, AI Solutions & Prompt Engineering, Graphic Design & Branding, Video Editing, Content Writing, Social Media Marketing.",
-    ] try:
+    ]
+    try:
         r = requests.get(
             f"{SUPABASE_URL}/rest/v1/portfolio_items?status=eq.Published&select=type,title,category,summary,tags",
             headers=headers,
@@ -47,10 +51,13 @@ def get_live_portfolio_context() -> str:
             lines.append("\nLive Published Portfolio Items:")
             for item in r.json():
                 tags = ", ".join(item.get("tags") or [])
-                lines.append(f"- [{item['type']}] {item['title']} ({item['category']}): {item['summary']} {f'(Tools: {tags})' if tags else ''}")
+                lines.append(
+                    f"- [{item['type']}] {item['title']} ({item['category']}): {item['summary']} {f'(Tools: {tags})' if tags else ''}"
+                )
     except Exception:
         pass
     return "\n".join(lines)
+
 
 def get_candidate_models(headers: dict) -> list:
     if _CACHED_GROQ_MODEL:
@@ -77,19 +84,23 @@ def get_candidate_models(headers: dict) -> list:
         raise HTTPException(status_code=502, detail="No active chat models enabled in your Groq Console.")
     return ordered[:4]
 
+
 @app.get("/")
 @app.get("/index.html")
 def serve_home():
     return FileResponse(find_html("index.html"))
+
 
 @app.get("/admin")
 @app.get("/admin.html")
 def serve_admin():
     return FileResponse(find_html("admin.html"))
 
+
 @app.get("/health")
 def health():
     return {"status": "MA DIGITECH AI API is live"}
+
 
 @app.post("/chat")
 @app.post("/main.py")
