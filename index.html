@@ -1463,7 +1463,6 @@ document.addEventListener("DOMContentLoaded", async function () {
 </script>
 
 <script>
-// Replace YOUR_RENDER_URL_HERE with your Render URL in Step 3
 window.MA_BACKEND_URL = "/chat";
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -1498,12 +1497,20 @@ document.addEventListener("DOMContentLoaded", function () {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: question })
       });
-      const data = await res.json();
-      botText.textContent = res.ok && data.reply
-        ? data.reply
-         : (data.detail || JSON.stringify(data));
-      catch (err) {
-      botText.textContent = "Connecting to AI server... please try again in a few seconds.";
+      const rawText = await res.text();
+      let data = {};
+      try {
+        data = JSON.parse(rawText);
+      } catch (_) {
+        data = { detail: rawText.slice(0, 180) };
+      }
+      if (res.ok && data.reply) {
+        botText.textContent = data.reply;
+      } else {
+        botText.textContent = data.detail || ("Server error (" + res.status + ")");
+      }
+    } catch (err) {
+      botText.textContent = "Network error: " + (err.message || "Could not reach /chat");
     }
     aiMessages.scrollTop = aiMessages.scrollHeight;
   }
@@ -1524,6 +1531,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 });
+
 </script>
 <script>
 (function () {
