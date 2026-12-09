@@ -1,0 +1,16 @@
+{
+  "rewrites": [
+    {
+      "source": "/chat",
+      "destination": "/main.py"
+    },
+    {
+      "source": "/health",
+      "destination": "/main.py"
+    },
+    {
+      "source": "/admin",
+      "destination": "/main.py"
+    }
+  ]
+}

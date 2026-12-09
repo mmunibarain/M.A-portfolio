@@ -718,39 +718,188 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
 
 
-<!-- Admin Login Gate -->
+<!-- Admin Login, Password Recovery & Session Gate -->
 <div id="admin-login-gate" class="fixed inset-0 z-50 bg-[#141517] flex items-center justify-center p-4">
   <div class="w-full max-w-md rounded-xl bg-[#222428] border border-[#2E3238] p-8 shadow-2xl">
-    <div class="flex items-center gap-3 mb-6">
-      <div class="w-10 h-10 rounded-md bg-[#1A1B1D] border border-[#2E3238] flex items-center justify-center">
-        <span class="material-symbols-outlined text-[#1DA1D2]">lock</span>
+    <div class="flex items-center justify-between mb-6">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-md bg-[#1A1B1D] border border-[#2E3238] flex items-center justify-center">
+          <span class="material-symbols-outlined text-[#1DA1D2]">lock</span>
+        </div>
+        <div>
+          <h1 class="font-headline text-xl text-[#F2EFE9] font-bold">MA DIGITECH</h1>
+          <p id="auth-subtitle" class="text-xs text-[#1DA1D2] uppercase tracking-wider">Private Admin Sign In</p>
+        </div>
       </div>
-      <div>
-        <h1 class="font-headline text-xl text-[#F2EFE9] font-bold">MA DIGITECH</h1>
-        <p class="text-xs text-[#1DA1D2] uppercase tracking-wider">Private Admin Sign In</p>
-      </div>
+      <a href="/index.html" class="text-xs text-[#A0A6B1] hover:text-[#1DA1D2] underline">← Portfolio</a>
     </div>
+
+    <!-- 1. Standard Sign-In Form -->
     <form id="admin-login-form" class="flex flex-col gap-4">
       <div>
         <label class="block text-sm text-[#F2EFE9] mb-1">Admin Email</label>
-        <input id="login-email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded bg-[#141517] border border-[#2E3238] text-[#F2EFE9] focus:border-[#1DA1D2] focus:outline-none">
+        <input id="login-email" type="email" required placeholder="mmunibarain@gmail.com" class="w-full px-3.5 py-2.5 rounded bg-[#141517] border border-[#2E3238] text-[#F2EFE9] focus:border-[#1DA1D2] focus:outline-none">
       </div>
       <div>
-        <label class="block text-sm text-[#F2EFE9] mb-1">Password</label>
+        <div class="flex items-center justify-between mb-1">
+          <label class="block text-sm text-[#F2EFE9]">Password</label>
+          <button type="button" id="show-forgot-btn" class="text-xs text-[#1DA1D2] hover:underline">Forgot Password?</button>
+        </div>
         <input id="login-password" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded bg-[#141517] border border-[#2E3238] text-[#F2EFE9] focus:border-[#1DA1D2] focus:outline-none">
       </div>
       <p id="login-error" class="hidden text-sm text-[#FF897D]"></p>
       <button type="submit" class="w-full py-2.5 rounded-full bg-[#1DA1D2] text-[#001E2B] font-semibold hover:opacity-90 transition">Sign In to Console</button>
+      <p class="text-[11px] text-[#A0A6B1] text-center">Session-protected: leaving or closing this page automatically locks the console.</p>
+    </form>
+
+    <!-- 2. Forgot Password (Sends Verification Email to Admin Mail) -->
+    <form id="admin-forgot-form" class="hidden flex-col gap-4">
+      <p class="text-sm text-[#A0A6B1]">Enter your registered admin email. We will send a verification link to your inbox so you can reset your password.</p>
+      <div>
+        <label class="block text-sm text-[#F2EFE9] mb-1">Admin Email</label>
+        <input id="forgot-email" type="email" required placeholder="mmunibarain@gmail.com" class="w-full px-3.5 py-2.5 rounded bg-[#141517] border border-[#2E3238] text-[#F2EFE9] focus:border-[#1DA1D2] focus:outline-none">
+      </div>
+      <p id="forgot-msg" class="hidden text-sm"></p>
+      <button type="submit" id="send-recovery-btn" class="w-full py-2.5 rounded-full bg-[#1DA1D2] text-[#001E2B] font-semibold hover:opacity-90 transition">Send Verification Mail</button>
+      <button type="button" id="back-to-login-btn" class="text-xs text-[#A0A6B1] hover:text-[#F2EFE9] text-center">← Back to Sign In</button>
+    </form>
+
+    <!-- 3. Set New Password Form (Shown after clicking Email Verification Link) -->
+    <form id="admin-reset-form" class="hidden flex-col gap-4">
+      <p class="text-sm text-[#4ADE80]">Email verified! Enter your new admin password below.</p>
+      <div>
+        <label class="block text-sm text-[#F2EFE9] mb-1">New Password (min 6 characters)</label>
+        <input id="new-password" type="password" minlength="6" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded bg-[#141517] border border-[#2E3238] text-[#F2EFE9] focus:border-[#1DA1D2] focus:outline-none">
+      </div>
+      <div>
+        <label class="block text-sm text-[#F2EFE9] mb-1">Confirm New Password</label>
+        <input id="confirm-password" type="password" minlength="6" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded bg-[#141517] border border-[#2E3238] text-[#F2EFE9] focus:border-[#1DA1D2] focus:outline-none">
+      </div>
+      <p id="reset-msg" class="hidden text-sm text-[#FF897D]"></p>
+      <button type="submit" class="w-full py-2.5 rounded-full bg-[#1DA1D2] text-[#001E2B] font-semibold hover:opacity-90 transition">Update Password &amp; Enter Console</button>
     </form>
   </div>
 </div>
 
 <script>
 (async function () {
-  const sb = window.supabase.createClient("https://fgxiegzyzelavqmbiamj.supabase.co", "sb_publishable_lXnYjIzdxjCdfb3pBtfqog_UOuoD7Tt");
+  // Use sessionStorage (never localStorage) so closing/leaving the page clears access
+  const sb = window.supabase.createClient(
+    "https://fgxiegzyzelavqmbiamj.supabase.co",
+    "sb_publishable_lXnYjIzdxjCdfb3pBtfqog_UOuoD7Tt",
+    {
+      auth: {
+        storage: window.sessionStorage,
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true
+      }
+    }
+  );
+
+  // Clear any legacy permanent localStorage tokens if present
+  Object.keys(window.localStorage).forEach(k => {
+    if (k.startsWith("sb-")) window.localStorage.removeItem(k);
+  });
+
   const loginGate = document.getElementById("admin-login-gate");
+  const authSubtitle = document.getElementById("auth-subtitle");
   const loginForm = document.getElementById("admin-login-form");
+  const forgotForm = document.getElementById("admin-forgot-form");
+  const resetForm = document.getElementById("admin-reset-form");
   const loginError = document.getElementById("login-error");
+  const forgotMsg = document.getElementById("forgot-msg");
+  const resetMsg = document.getElementById("reset-msg");
+
+  let isRecoveryMode = window.location.hash.includes("type=recovery") || window.location.search.includes("type=recovery");
+
+  // Re-ask password whenever the admin leaves or closes the page
+  window.addEventListener("pagehide", function () {
+    if (!isRecoveryMode) {
+      Object.keys(window.sessionStorage).forEach(k => {
+        if (k.startsWith("sb-")) window.sessionStorage.removeItem(k);
+      });
+    }
+  });
+
+  function showAuthView(view) {
+    loginGate.classList.remove("hidden");
+    loginForm.classList.toggle("hidden", view !== "login");
+    forgotForm.classList.toggle("hidden", view !== "forgot");
+    forgotForm.classList.toggle("flex", view === "forgot");
+    resetForm.classList.toggle("hidden", view !== "reset");
+    resetForm.classList.toggle("flex", view === "reset");
+    authSubtitle.textContent =
+      view === "forgot" ? "Admin Email Recovery" :
+      view === "reset" ? "Set New Admin Password" :
+      "Private Admin Sign In";
+  }
+
+  document.getElementById("show-forgot-btn").addEventListener("click", () => {
+    forgotMsg.classList.add("hidden");
+    showAuthView("forgot");
+  });
+
+  document.getElementById("back-to-login-btn").addEventListener("click", () => {
+    loginError.classList.add("hidden");
+    showAuthView("login");
+  });
+
+  // Listen for email recovery link verification
+  sb.auth.onAuthStateChange(async (event, session) => {
+    if (event === "PASSWORD_RECOVERY") {
+      isRecoveryMode = true;
+      showAuthView("reset");
+    }
+  });
+
+  // Send Password Reset Verification Email
+  forgotForm.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    const email = document.getElementById("forgot-email").value.trim();
+    const btn = document.getElementById("send-recovery-btn");
+    btn.disabled = true;
+    btn.textContent = "Sending Verification Mail...";
+    forgotMsg.classList.add("hidden");
+
+    const { error } = await sb.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + "/admin.html"
+    });
+
+    btn.disabled = false;
+    btn.textContent = "Send Verification Mail";
+    forgotMsg.classList.remove("hidden");
+    if (error) {
+      forgotMsg.className = "text-sm text-[#FF897D]";
+      forgotMsg.textContent = error.message;
+    } else {
+      forgotMsg.className = "text-sm text-[#4ADE80]";
+      forgotMsg.textContent = "Verification email sent! Check your admin inbox and click the link to set a new password.";
+    }
+  });
+
+  // Save New Password after Email Verification
+  resetForm.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    resetMsg.classList.add("hidden");
+    const p1 = document.getElementById("new-password").value;
+    const p2 = document.getElementById("confirm-password").value;
+    if (p1 !== p2) {
+      resetMsg.textContent = "Passwords do not match.";
+      resetMsg.classList.remove("hidden");
+      return;
+    }
+    const { error } = await sb.auth.updateUser({ password: p1 });
+    if (error) {
+      resetMsg.textContent = error.message;
+      resetMsg.classList.remove("hidden");
+    } else {
+      isRecoveryMode = false;
+      window.history.replaceState({}, document.title, "/admin.html");
+      loginGate.classList.add("hidden");
+      await loadLiveRecords();
+    }
+  });
 
   // Inject Live URL & Tags inputs into the modal form
   const summaryField = document.getElementById("field-summary");
@@ -771,12 +920,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   }
 
   async function checkSession() {
+    if (isRecoveryMode) {
+      showAuthView("reset");
+      return;
+    }
     const { data } = await sb.auth.getSession();
     if (data && data.session) {
       loginGate.classList.add("hidden");
       await loadLiveRecords();
     } else {
-      loginGate.classList.remove("hidden");
+      showAuthView("login");
     }
   }
 
@@ -800,14 +953,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       a.addEventListener("click", async function (e) {
         e.preventDefault();
         await sb.auth.signOut();
-        loginGate.classList.remove("hidden");
+        showAuthView("login");
       });
     }
   });
 
   let liveRecords = [];
   const tableBody = document.getElementById("admin-table-body");
-  const mobileList = document.getElementById("admin-mobile-list");
   const searchInput = document.getElementById("table-search-input");
   const typeFilter = document.getElementById("table-type-filter");
   const statTotal = document.getElementById("stat-total-items");
@@ -881,7 +1033,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     });
   }
 
-  // Override form submit to save directly to Supabase + upload file
   const oldForm = document.getElementById("item-editor-form");
   const newForm = oldForm.cloneNode(true);
   oldForm.parentNode.replaceChild(newForm, oldForm);
