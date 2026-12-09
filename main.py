@@ -66,6 +66,7 @@ def health():
     return {"status": "MA DIGITECH AI API is live"}
 
 @app.post("/chat")
+@app.post("/main.py")
 def chat(req: ChatRequest):
     user_msg = req.message.strip()
     if not user_msg:
