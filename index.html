@@ -1528,6 +1528,74 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 });
 </script>
+<script>
+(function () {
+  const header = document.getElementById("main-header");
+  const mobileDrawer = document.getElementById("mobile-nav-drawer");
+  const navLinks = document.querySelectorAll('header nav[aria-label="Primary Navigation"] a');
+  const sections = document.querySelectorAll("main section[id]");
+
+  // 1. Smooth Auto-Hide on Scroll Down, Reveal on Scroll Up (60fps rAF)
+  let lastScrollY = window.scrollY;
+  let ticking = false;
+
+  function updateHeader() {
+    const currentY = window.scrollY;
+    const menuOpen = mobileDrawer && !mobileDrawer.classList.contains("hidden");
+
+    if (header) {
+      header.classList.toggle("header-scrolled", currentY > 24);
+      if (menuOpen || currentY <= 80) {
+        header.classList.remove("header-hidden");
+      } else if (currentY > lastScrollY + 4) {
+        header.classList.add("header-hidden");
+      } else if (currentY < lastScrollY - 4) {
+        header.classList.remove("header-hidden");
+      }
+    }
+
+    // 2. Smooth Scroll-Spy: Highlight Active Section Pill in Navbar
+    let currentId = "home";
+    sections.forEach(function (sec) {
+      if (currentY + 140 >= sec.offsetTop) {
+        currentId = sec.id;
+      }
+    });
+    navLinks.forEach(function (link) {
+      const active = link.getAttribute("href") === "#" + currentId;
+      link.classList.toggle("bg-primary-container", active);
+      link.classList.toggle("text-on-primary-container", active);
+      link.classList.toggle("text-on-surface-variant", !active);
+    });
+
+    lastScrollY = currentY;
+    ticking = false;
+  }
+
+  window.addEventListener("scroll", function () {
+    if (!ticking) {
+      window.requestAnimationFrame(updateHeader);
+      ticking = true;
+    }
+  }, { passive: true });
+
+  // 3. Smooth Scroll-Reveal for All Cards & Sections
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -30px 0px" });
+
+    document.querySelectorAll(".reveal-item, .tilt-card").forEach(function (el) {
+      observer.observe(el);
+    });
+  }
+})();
+</script>
 </body>
 
 
