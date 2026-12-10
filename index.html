@@ -1676,7 +1676,10 @@ document.addEventListener("DOMContentLoaded", function () {
         form.reset();
       } else {
         statusEl.className = "font-label text-label-md text-error";
-        statusEl.textContent = data.detail || "Please enter a valid email address and project brief.";
+const errMsg = Array.isArray(data.detail)
+  ? (data.detail[0]?.msg || "Please check your inquiry details.")
+  : (typeof data.detail === "string" ? data.detail : "Please enter a valid email address and project brief.");
+statusEl.textContent = errMsg;
       }
     } catch (err) {
       statusEl.className = "font-label text-label-md text-error";
