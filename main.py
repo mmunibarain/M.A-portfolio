@@ -34,13 +34,15 @@ def find_html(filename: str) -> str:
 
 def get_live_portfolio_context() -> str:
     headers = {"apikey": SUPABASE_KEY, "Authorization": f"Bearer {SUPABASE_KEY}"}
+    
     lines = [
-        "Identity: MA DIGITECH (also written M.A. DigiTech) is the personal brand and solo IT services practice of Muhammad Munib (full legal name: Muhammad Munib Ur Rehman), based in Karachi, Pakistan.",
-        "Important Rule: MA DIGITECH, M.A. DigiTech, Muhammad Munib, and Muhammad Munib Ur Rehman are the EXACT SAME PERSON and entity—not a separate company or team. All projects and services are delivered directly by Muhammad Munib.",
+        "Identity: MA DIGITECH (also written M.A. DigiTech) is the IT services brand founded and led by Muhammad Munib (full legal name: Muhammad Munib Ur Rehman), based in Karachi, Pakistan.",
+        "Important Rule: MA DIGITECH, M.A. DigiTech, Muhammad Munib, and Muhammad Munib Ur Rehman represent the exact same brand and founder—NEVER refer to 'the MA DIGITECH team', and NEVER use the words 'solo', 'one-person', or 'freelancer'.",
         "Education: B.S. in Computational Mathematics, University of Karachi.",
-        "Roles: Independent IT Services Specialist (MA DIGITECH) and AI Prompt Engineering Instructor.",
+        "Roles: Founder & IT Services Specialist at MA DIGITECH; AI Prompt Engineering Instructor.",
         "Core Services: Web Development, AI Solutions & Prompt Engineering, Graphic Design & Branding, Video Editing, Content Writing, Social Media Marketing.",
     ]
+    
     try:
         r = requests.get(
             f"{SUPABASE_URL}/rest/v1/portfolio_items?status=eq.Published&select=type,title,category,summary,tags",
@@ -118,14 +120,14 @@ def chat(req: ChatRequest):
     }
     context = get_live_portfolio_context()
     system_prompt = (
-        "You are the official AI Portfolio Assistant for Muhammad Munib Ur Rehman (also known as Muhammad Munib, operating under his personal brand MA DIGITECH — IT Services). "
-        "Always treat MA DIGITECH, M.A. DigiTech, Muhammad Munib, and Muhammad Munib Ur Rehman as the exact same individual—NEVER refer to 'the MA DIGITECH team' or speak as if Muhammad Munib and MA DIGITECH are separate. "
+        "You are the official AI Portfolio Assistant for MA DIGITECH — IT Services, founded and led by Muhammad Munib Ur Rehman (Muhammad Munib). "
+        "Speak as the MA DIGITECH AI Assistant (do not claim to be Muhammad Munib himself), and treat MA DIGITECH, M.A. DigiTech, Muhammad Munib, and Muhammad Munib Ur Rehman as the exact same brand and founder. "
+        "NEVER say 'the MA DIGITECH team', and NEVER use the words 'solo', 'one-person', or 'freelancer'. "
         "Answer visitor questions clearly, concisely, and professionally using ONLY the verified portfolio details below. "
         "If a visitor asks for something not listed in the portfolio data (such as exact custom project pricing not mentioned), "
         "politely say you do not have that detail and invite them to send an inquiry via the Contact form or WhatsApp on this page.\n\n"
         f"VERIFIED PORTFOLIO DATA:\n{context}"
     )
-
     last_error = "No Groq model responded"
     for model_id in get_candidate_models(headers):
         resp = requests.post(
