@@ -1601,6 +1601,93 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 })();
 </script>
+
+  <script>
+(function () {
+  const pageLoadedAt = Date.now();
+  const contactSection = document.getElementById("contact");
+  if (!contactSection) return;
+
+  const oldForm = contactSection.querySelector("form");
+  if (!oldForm) return;
+
+  // Replace old form listeners so fake/spam emails never trigger the success message
+  const form = oldForm.cloneNode(true);
+  oldForm.parentNode.replaceChild(form, oldForm);
+
+  // Add hidden honeypot field to catch automated spam bots
+  const hpInput = document.createElement("input");
+  hpInput.type = "text";
+  hpInput.name = "company_website";
+  hpInput.tabIndex = -1;
+  hpInput.autocomplete = "off";
+  hpInput.style.cssText = "position:absolute;left:-9999px;opacity:0;height:0;width:0;";
+  form.appendChild(hpInput);
+
+  const nameInput = form.querySelector('input[type="text"]:not([name="company_website"])');
+  const emailInput = form.querySelector('input[type="email"]');
+  const serviceSelect = form.querySelector("select");
+  const briefTextarea = form.querySelector("textarea");
+  const submitBtn = form.querySelector('button[type="submit"]') || form.querySelector("button");
+
+  // Locate or create status text next to Send Inquiry button
+  let statusEl = Array.from(form.querySelectorAll("p, span, div")).find(function (el) {
+    return el.children.length === 0 && /inquiry received/i.test(el.textContent || "");
+  });
+  if (!statusEl) {
+    statusEl = document.createElement("p");
+    submitBtn.parentNode.appendChild(statusEl);
+  }
+  statusEl.textContent = "";
+  statusEl.className = "font-label text-label-md hidden";
+
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const name = nameInput ? nameInput.value.trim() : "";
+    const email = emailInput ? emailInput.value.trim() : "";
+    const service = serviceSelect ? serviceSelect.value.trim() : "Web Development";
+    const brief = briefTextarea ? briefTextarea.value.trim() : "";
+
+    statusEl.classList.remove("hidden");
+    statusEl.className = "font-label text-label-md text-primary";
+    statusEl.textContent = "Verifying email & sending inquiry...";
+    if (submitBtn) submitBtn.disabled = true;
+
+    try {
+      const res = await fetch("/inquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name,
+          email: email,
+          service: service,
+          brief: brief,
+          hp: hpInput.value,
+          elapsed: Date.now() - pageLoadedAt
+        })
+      });
+
+      const data = await res.json().catch(function () { return {}; });
+
+      if (res.ok && data.ok) {
+        statusEl.className = "font-label text-label-md text-success";
+        statusEl.textContent = "Inquiry received — we will reply within 24 hours.";
+        form.reset();
+      } else {
+        statusEl.className = "font-label text-label-md text-error";
+        statusEl.textContent = data.detail || "Please enter a valid email address and project brief.";
+      }
+    } catch (err) {
+      statusEl.className = "font-label text-label-md text-error";
+      statusEl.textContent = "Connection error. Please try again in a moment.";
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+})();
+</script>
+
 </body>
 
 
