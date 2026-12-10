@@ -5,6 +5,10 @@
       "destination": "/main.py"
     },
     {
+      "source": "/inquiry",
+      "destination": "/main.py"
+    },
+    {
       "source": "/health",
       "destination": "/main.py"
     },
