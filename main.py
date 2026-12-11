@@ -19,6 +19,7 @@ SUPABASE_KEY = os.getenv("SUPABASE_KEY", "sb_publishable_lXnYjIzdxjCdfb3pBtfqog_
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip().strip('"').strip("'")
 RESEND_API_KEY = os.getenv("RESEND_API_KEY", "").strip().strip('"').strip("'")
 ADMIN_INBOX = "mmunibarain@gmail.com"
+
 _CACHED_GROQ_MODEL = None
 
 DISPOSABLE_DOMAINS = {
@@ -209,10 +210,9 @@ def process_inquiry(data: dict) -> dict:
     if any(pat in combined_lower for pat in SPAM_PATTERNS):
         raise HTTPException(status_code=400, detail="Spam or promotional links are not permitted in inquiries.")
 
-   if not mail_resp.ok:
-        err_msg = mail_resp.json().get("message", mail_resp.text[:160])
-        raise HTTPException(status_code=502, detail=f"Email delivery error: {err_msg}")
-       
+    if not RESEND_API_KEY:
+        raise HTTPException(status_code=500, detail="Email delivery is not configured yet (missing RESEND_API_KEY).")
+
     safe_name = name.replace("<", "&lt;").replace(">", "&gt;")
     safe_email = email.replace("<", "&lt;").replace(">", "&gt;")
     safe_service = service.replace("<", "&lt;").replace(">", "&gt;")
@@ -245,7 +245,11 @@ def process_inquiry(data: dict) -> dict:
     )
 
     if not mail_resp.ok:
-        raise HTTPException(status_code=502, detail="Could not deliver inquiry email right now. Please try again.")
+        try:
+            err_msg = mail_resp.json().get("message") or mail_resp.text[:160]
+        except Exception:
+            err_msg = mail_resp.text[:160]
+        raise HTTPException(status_code=502, detail=f"Resend ({mail_resp.status_code}): {err_msg}")
 
     return {"ok": True, "message": "Inquiry received — we will reply within 24 hours."}
 
